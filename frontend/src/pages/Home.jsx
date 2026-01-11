@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import productServices from '../services/productServices'
+import productServices from '../services/productServices.js'
 import ProductItem from '../components/ProductItem.jsx'
 
 const HomePage = () => {

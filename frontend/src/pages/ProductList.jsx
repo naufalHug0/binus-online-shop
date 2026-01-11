@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import productServices from '../services/productServices'
+import productServices from '../services/productServices.js'
 import { Edit, Loader2, Plus, Trash2 } from 'lucide-react'
 import { toast } from 'react-hot-toast'
 import notFoundImage from '../assets/not-found.png'
