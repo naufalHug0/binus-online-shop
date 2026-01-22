@@ -1,108 +1,69 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import authServices from '../services/authServices'
+import { useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import toast from 'react-hot-toast'
+import authServices from '../services/authServices.js'
 
-const AuthPage = () => {
-    const [isLogin, setIsLogin] = useState(true)
-    const [formData, setFormData] = useState({ username: '', email: '', password: '' })
-    const [error, setError] = useState('')
+export default function Login() {
     const { login } = useAuth()
     const navigate = useNavigate()
 
+    const [form, setForm] = useState({ email: '', password: '' })
+    const [loading, setLoading] = useState(false)
+
     const handleSubmit = async (e) => {
         e.preventDefault()
-        setError('')
-        
-        try {
-            const endpoint = isLogin ? authServices.login : authServices.register
-            const res = await endpoint(formData)
+        setLoading(true)
 
-            if (isLogin) {
-                login(res.data.token)
-                navigate('/')
-            } else {
-                setIsLogin(true)
-                setFormData({ username: '', email: '', password: '' })
-            }
-        } catch (err) {
-            setError(err.response?.data || 'An error occurred')
+        try {
+            const res = await authServices.login(form)
+            login(res.data.token)
+            toast.success('Login success')
+            navigate('/')   
+        } catch {
+            toast.error('Login failed')
+        } finally {
+            setLoading(false)
         }
     }
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-indigo-100 via-purple-50 to-pink-100 flex items-center justify-center px-4">
-        <div className="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md">
-            <h2 className="text-3xl font-bold text-gray-800 mb-6 text-center">
-            {isLogin ? 'Welcome Back' : 'Create Account'}
-            </h2>
-            
-            {error && (
-            <div className="bg-red-50 text-red-600 p-3 rounded-lg mb-4 text-sm">
-                {error}
-            </div>
-            )}
-            
-            <form onSubmit={handleSubmit} className="space-y-4">
-            {!isLogin && (
-                <div>
-                <label className="block text-gray-700 text-sm font-semibold mb-2">Username</label>
-                <input
-                    type="text"
-                    value={formData.username}
-                    onChange={(e) => setFormData({ ...formData, username: e.target.value })}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition"
-                    required
-                />
-                </div>
-            )}
-            
-            <div>
-                <label className="block text-gray-700 text-sm font-semibold mb-2">Email</label>
-                <input
+        <div className="min-h-screen flex items-center bg-[var(--color-creamson)]">
+        <div className="w-full max-w-md mx-auto bg-white p-10 rounded-xl shadow-lg">
+            <h1 className="text-4xl font-bold text-[var(--primary-color)] mb-6 text-center">
+            Login
+            </h1>
+
+            <form onSubmit={handleSubmit} className="space-y-5">
+            <input
                 type="email"
-                value={formData.email}
-                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition"
-                required
-                />
-            </div>
-            
-            <div>
-                <label className="block text-gray-700 text-sm font-semibold mb-2">Password</label>
-                <input
+                placeholder="Email"
+                className="w-full p-3 border rounded-lg"
+                onChange={e => setForm({ ...form, email: e.target.value })}
+            />
+
+            <input
                 type="password"
-                value={formData.password}
-                onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition"
-                required
-                />
-            </div>
-            
+                placeholder="Password"
+                className="w-full p-3 border rounded-lg"
+                onChange={e => setForm({ ...form, password: e.target.value })}
+            />
+
             <button
-                type="submit"
-                className="w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white py-3 rounded-lg font-semibold hover:from-indigo-700 hover:to-purple-700 transition shadow-lg"
+                disabled={loading}
+                className="w-full bg-[var(--black-200)] text-white py-3 rounded-lg font-semibold hover:bg-indigo-50 transition"
             >
-                {isLogin ? 'Login' : 'Register'}
+                {loading ? 'Signing in...' : 'Login'}
             </button>
             </form>
-            
-            <p className="text-center mt-6 text-gray-600">
-            {isLogin ? "Don't have an account? " : "Already have an account? "}
-            <button
-                onClick={() => {
-                setIsLogin(!isLogin)
-                setError('')
-                setFormData({ username: '', email: '', password: '' })
-                }}
-                className="text-indigo-600 font-semibold hover:text-indigo-700"
-            >
-                {isLogin ? 'Register' : 'Login'}
-            </button>
+
+            <p className="text-center mt-6 text-sm">
+            No account?{' '}
+            <Link to="/auth/register" className="text-[var(--primary-color)] font-semibold">
+                Register
+            </Link>
             </p>
         </div>
         </div>
     )
 }
-
-export default AuthPage

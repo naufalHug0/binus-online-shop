@@ -1,45 +1,47 @@
-import React, { useState, useEffect, createContext, useContext } from 'react'
+import { createContext, useContext, useEffect, useState } from 'react'
+import {jwtDecode} from 'jwt-decode'
+import { useNavigate } from 'react-router-dom'
 
 const AuthContext = createContext()
 
 export const AuthProvider = ({ children }) => {
+    const navigate = useNavigate()
     const [user, setUser] = useState(null)
     const [token, setToken] = useState(localStorage.getItem('token'))
 
     useEffect(() => {
-        if (token) {
-            try {
-                const payload = JSON.parse(atob(token.split('.')[1]))
-                setUser({ id: payload._id, isAdmin: payload.isAdmin })
-            } catch (e) {
-                localStorage.removeItem('token')
-                setToken(null)
+        if (!token) return
+
+        try {
+            const decoded = jwtDecode(token)
+
+            if (decoded.exp * 1000 < Date.now()) {
+                logout()
+            } else {
+                setUser(decoded)
             }
+        } catch {
+            logout()
         }
     }, [token])
 
-    const login = (newToken) => {
-        localStorage.setItem('token', newToken)
-        setToken(newToken)
+    const login = (token) => {
+        localStorage.setItem('token', token)
+        setToken(token)
     }
 
     const logout = () => {
         localStorage.removeItem('token')
-        setToken(null)
         setUser(null)
+        setToken(null)
+        navigate('/login')
     }
 
     return (
         <AuthContext.Provider value={{ user, token, login, logout }}>
-            {children}
+        {children}
         </AuthContext.Provider>
     )
 }
 
-export const useAuth = () => {
-    const context = useContext(AuthContext)
-    if (!context) {
-        throw new Error("useAuth must be used within an AuthProvider")
-    }
-    return context;
-}
+export const useAuth = () => useContext(AuthContext)

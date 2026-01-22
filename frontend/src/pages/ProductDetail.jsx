@@ -28,7 +28,13 @@ const ProductDetail = () => {
         setIsLoading(true)
         productServices.productById(productId)
         .then(res => setProduct(res.data))
-        .catch(err => console.error(err))
+        .catch(err => {
+            if (err.response && err.response.status === 404) {
+                navigate('/not-found', { replace: true })
+            } else {
+                toast.error('Failed to fetch product details')
+            }
+        })
         .finally(() => {
             setIsLoading(false)
         })

@@ -2,6 +2,7 @@ import express from 'express'
 import Product from '../models/Product.js'
 import multer from 'multer'
 import path from 'path'
+import authMiddleware from '../middleware/authMiddleware.js'
 
 const router = express.Router()
 
@@ -40,7 +41,7 @@ const upload = multer({
     fileFilter: fileFilter
 })
 
-router.get('/', async (_, res) => {
+router.get('/', authMiddleware, async (_, res) => {
     try {
         const products = await Product.find()
         res.json(products)
@@ -49,7 +50,7 @@ router.get('/', async (_, res) => {
     }
 })
 
-router.get('/:productId', async (req, res) => {
+router.get('/:productId', authMiddleware, async (req, res) => {
     try {
         const product = await Product.findById(req.params.productId)
         res.json(product)
@@ -58,7 +59,7 @@ router.get('/:productId', async (req, res) => {
     }
 })
 
-router.post('/', upload.single('image'), async (req, res) => {
+router.post('/', authMiddleware, upload.single('image'), async (req, res) => {
     try {
         const product = new Product({
             name: req.body.name,
@@ -75,7 +76,7 @@ router.post('/', upload.single('image'), async (req, res) => {
     }
 })
 
-router.patch('/:productId', upload.single('image'), async (req, res) => {
+router.patch('/:productId', authMiddleware, upload.single('image'), async (req, res) => {
     try {
         const updateData = {
             name: req.body.name,
@@ -99,7 +100,7 @@ router.patch('/:productId', upload.single('image'), async (req, res) => {
     }
 })
 
-router.delete('/:productId', async (req, res) => {
+router.delete('/:productId', authMiddleware, async (req, res) => {
     try {
         const removedProduct = await Product.deleteOne({ _id: req.params.productId })
         res.json(removedProduct)
