@@ -10,6 +10,7 @@ import NotFound from './pages/NotFound'
 import Home from './pages/Home'
 import ProductList from './pages/ProductList'
 import ProductDetail from './pages/ProductDetail'
+import AnalyticsTracker from './utils/tracker'
 
 function App() {
   return (
@@ -17,7 +18,7 @@ function App() {
       <AuthProvider>
         <div className="min-h-screen">
           <Toaster position="top-center" />
-          
+          <AnalyticsTracker />
           <Routes>
             <Route path='/auth/*' element={<PublicRoute/>}>
               <Route path="login" element={<Login />} />

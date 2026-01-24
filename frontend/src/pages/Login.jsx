@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import toast from 'react-hot-toast'
 import authServices from '../services/authServices.js'
+import ReactGA from "react-ga4"
 
 export default function Login() {
     const { login } = useAuth()
@@ -14,6 +15,11 @@ export default function Login() {
     const handleSubmit = async (e) => {
         e.preventDefault()
         setLoading(true)
+
+        ReactGA.event({
+            category: "User",
+            action: "Clicked Login Button"
+        })
 
         try {
             const res = await authServices.login(form)
