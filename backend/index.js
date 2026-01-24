@@ -18,10 +18,7 @@ app.use(express.json())
 app.use('/api/auth', authRoute)
 app.use('/api/products', productRoute)
 
-mongoose.connect(process.env.MONGODB_URI, {
-    useNewUrlParser: true,
-    useUnifiedTopology: true
-})
+mongoose.connect(process.env.MONGODB_URI)
 .then(() => {
     console.log('Connected to MongoDB')
     const PORT = process.env.PORT || 5001
