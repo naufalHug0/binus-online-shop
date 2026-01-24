@@ -7,8 +7,11 @@ export default function Register() {
     const navigate = useNavigate()
     const [form, setForm] = useState({ name: '', email: '', password: '' })
 
+    const [loading, setLoading] = useState(false)
+
     const handleSubmit = async (e) => {
         e.preventDefault()
+        setLoading(true)
 
         try {
             await authServices.register(form)
@@ -16,6 +19,8 @@ export default function Register() {
             navigate('/login')
         } catch {
             toast.error('Registration failed')
+        } finally {
+            setLoading(false)
         }
     }
 
@@ -47,8 +52,10 @@ export default function Register() {
                 onChange={e => setForm({ ...form, password: e.target.value })}
             />
 
-            <button className="w-full bg-[var(--black-200)] text-white py-3 rounded-lg font-semibold hover:bg-indigo-50 transition">
-                Register
+            <button 
+            disabled={loading}
+            className="w-full bg-[var(--black-200)] text-white py-3 rounded-lg font-semibold hover:bg-indigo-50 transition">
+                {loading ? 'Registering...' : 'Register'}
             </button>
             </form>
 
